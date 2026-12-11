@@ -26,16 +26,25 @@
                     404,
                     async stream =>
                     {
-                        using var output = new StreamWriter(stream);
-                        await output.WriteLineAsync("Not found");
+                        var body = System.Text.Encoding.UTF8.GetBytes("Not found");
+                        await stream.WriteAsync(body, 0, body.Length);
+                        await stream.FlushAsync();
                     }));
             }
+
+            var buffer = new byte[81920];
 
             return new RequestHandlingResult(
                 true,
                 new Response(contentType, 200, async outputStream =>
                 {
-                    await inputStream.CopyToAsync(outputStream);
+                    int read;
+                    while ((read = await inputStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                    {
+                        await outputStream.WriteAsync(buffer, 0, read);
+                    }
+
+                    await outputStream.FlushAsync();
                 }));
         }
 
@@ -53,10 +62,11 @@
                 return RequestHandlingResult.NotHandled;
             }
 
-            string path = initialPath!.StartsWith(_resourcePrefix) ? initialPath : _resourcePrefix + initialPath;
-            string contentType = Path.GetExtension(path).ToLowerInvariant().Replace(".", string.Empty);
+            string relativePath = initialPath!.TrimStart('/');
+            string resourceName = _resourcePrefix + relativePath;
+            string contentType = Path.GetExtension(relativePath).ToLowerInvariant().Replace(".", string.Empty);
 
-            return WriteResourceToStream(path, request, GetContentType(contentType));
+            return WriteResourceToStream(resourceName, request, GetContentType(contentType));
         }
 
         private string GetContentType(string type)

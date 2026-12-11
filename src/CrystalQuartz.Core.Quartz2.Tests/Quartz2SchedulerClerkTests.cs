@@ -12,7 +12,13 @@
         [Test]
         public async Task GetScheduledJobTypes_HasScheduledJobs_ShouldReturnList()
         {
-            var scheduler = new StdSchedulerFactory().GetScheduler();
+            var scheduler = new StdSchedulerFactory(new System.Collections.Specialized.NameValueCollection
+            {
+                { "quartz.scheduler.instanceName", "Quartz2TestScheduler" },
+                { "quartz.threadPool.type", "Quartz.Simpl.SimpleThreadPool, Quartz" },
+                { "quartz.threadPool.threadCount", "5" },
+                { "quartz.jobStore.type", "Quartz.Simpl.RAMJobStore, Quartz" },
+            }).GetScheduler();
 
             scheduler.ScheduleJob(
                 JobBuilder
@@ -29,7 +35,7 @@
             Assert.That(result.Length, Is.EqualTo(1));
             Assert.That(result[0], Is.EqualTo(typeof(TestJob)));
 
-            scheduler.Shutdown(false);
+
         }
     }
 }

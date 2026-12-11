@@ -1,0 +1,21 @@
+<Project>
+
+	<PropertyGroup>
+		<_VersionFile>$(MSBuildThisFileDirectory)src/version.txt</_VersionFile>
+		<_VersionText Condition="Exists('$(_VersionFile)')">$([System.IO.File]::ReadAllText('$(_VersionFile)').Trim())</_VersionText>
+		<_VersionText Condition="'$(_VersionText)' == ''">1.0.0.0</_VersionText>
+		<Version>$(_VersionText)</Version>
+		<AssemblyVersion>$(Version)</AssemblyVersion>
+		<FileVersion>$(Version)</FileVersion>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<NoWarn>$(NoWarn);CS8618;CS8600;CS8601;CS8602;CS8603;CS8604;CS8605;CS8620;CS8621;CS8622;CS8625;CS8631;CS8632;CS8633;CS8669;CS8767;CS8613;CS0612;CS0618;CS1591</NoWarn>
+	</PropertyGroup>
+
+</Project>

@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/09_Quartz3_AspNetCore_Web/">
+    <Project Path="09_Quartz3_AspNetCore_Web/CqSamples.Quartz3.AspNetCore.Simple/CqSamples.Quartz3.AspNetCore.Simple.csproj" />
+  </Folder>
+  <Project Path="CrystalQuarts.Samples.Common/CrystalQuarts.Samples.Common.csproj" />
+</Solution>

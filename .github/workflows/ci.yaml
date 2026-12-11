@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: src/CrystalQuartz.Application.Client2/package-lock.json
+
+      - name: Build Client2
+        working-directory: src/CrystalQuartz.Application.Client2
+        run: |
+          npm ci
+          npm run build-release
+
+      - name: Lint Client2
+        working-directory: src/CrystalQuartz.Application.Client2
+        run: npm run lint
+
+      - name: Restore
+        run: dotnet restore src/CrystalQuartz.sln
+
+      - name: Build
+        run: dotnet build src/CrystalQuartz.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test src/CrystalQuartz.sln -c Release --no-build
+
+      - name: Restore samples
+        run: dotnet restore examples/CrystalQuartz.Samples.slnx
+
+      - name: Build samples
+        run: dotnet build examples/CrystalQuartz.Samples.slnx -c Release --no-restore

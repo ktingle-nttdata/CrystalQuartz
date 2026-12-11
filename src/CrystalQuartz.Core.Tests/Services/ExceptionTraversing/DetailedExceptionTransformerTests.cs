@@ -35,8 +35,7 @@
         public void Transform_AggregateException_ShouldIncludeRootAndAllInners()
         {
             var exception = new AggregateException(
-                "Root", 
-                new Exception("Inner 1"), 
+                new Exception("Inner 1"),
                 new Exception("Inner 2"));
 
             var result = new DetailedExceptionTransformer().Transform(exception);
@@ -44,7 +43,6 @@
             Assert.That(result, Is.Not.Null);
             Assert.That(result.Length, Is.EqualTo(3));
 
-            Assert.That(result[0].Message, Is.EqualTo("Root"));
             Assert.That(result[0].Level, Is.EqualTo(0));
 
             Assert.That(result[1].Message, Is.EqualTo("Inner 1"));

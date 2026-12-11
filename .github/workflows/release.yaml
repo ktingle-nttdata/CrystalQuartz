@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  DOTNET_NOLOGO: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: src/CrystalQuartz.Application.Client2/package-lock.json
+
+      - name: Build Client2
+        working-directory: src/CrystalQuartz.Application.Client2
+        run: |
+          npm ci
+          npm run build-release
+
+      - name: Restore
+        run: dotnet restore src/CrystalQuartz.sln
+
+      - name: Build
+        run: dotnet build src/CrystalQuartz.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test src/CrystalQuartz.sln -c Release --no-build
+
+      - name: Pack
+        run: |
+          dotnet pack src/CrystalQuartz.Core/CrystalQuartz.Core.csproj -c Release --no-build -o Artifacts/packages
+          dotnet pack src/CrystalQuartz.Core.Quartz2/CrystalQuartz.Core.Quartz2.csproj -c Release --no-build -o Artifacts/packages
+          dotnet pack src/CrystalQuartz.Core.Quartz3/CrystalQuartz.Core.Quartz3.csproj -c Release --no-build -o Artifacts/packages
+          dotnet pack src/CrystalQuartz.WebFramework/CrystalQuartz.WebFramework.csproj -c Release --no-build -o Artifacts/packages
+          dotnet pack src/CrystalQuartz.Application/CrystalQuartz.Application.csproj -c Release --no-build -o Artifacts/packages
+          dotnet pack src/CrystalQuartz.AspNetCore/CrystalQuartz.AspNetCore.csproj -c Release --no-build -o Artifacts/packages
+
+      - name: Push to GitHub Packages
+        run: |
+          for pkg in Artifacts/packages/*.nupkg; do
+            dotnet nuget push "$pkg" \
+              --api-key "$GITHUB_TOKEN" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --skip-duplicate
+          done
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Artifacts/packages/*.nupkg

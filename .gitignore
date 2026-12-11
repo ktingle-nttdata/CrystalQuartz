@@ -180,4 +180,5 @@ artifacts/
 .idea
 
 /src/CrystalQuartz.Application.Client2/node_modules/
-/src/CrystalQuartz.Application.Client2/dist-dev-server/**/*.*
+/src/CrystalQuartz.Application.Client2/dist-dev-server/**/*.*/src/CrystalQuartz.Application.Client2/dist/
+/Artifacts/
